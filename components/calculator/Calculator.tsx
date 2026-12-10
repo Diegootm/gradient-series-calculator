@@ -39,6 +39,13 @@ export function Calculator() {
       if (extraction.unknown.value !== null && extraction.unknown.confidence >= 0.5) {
         next.mode = extraction.unknown.value;
       }
+      // Cuando la incógnita es A o n, el gran importe es la meta (valor objetivo),
+      // no el primer pago: lo colocamos en el campo correspondiente.
+      if ((next.mode === "A" || next.mode === "n") && extraction.target.value !== null) {
+        next.targetType = extraction.target.type ?? "F";
+        next.targetValue = String(extraction.target.value);
+        if (next.mode === "A") next.A = "";
+      }
       return next;
     });
   }, []);
