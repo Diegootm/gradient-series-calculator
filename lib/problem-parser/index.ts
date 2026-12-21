@@ -9,3 +9,13 @@ export { classify } from "./classify";
 export { detectKind } from "./detect-kind";
 export { detectUnknown } from "./detect-unknown";
 export { extractProblem, toGradientInput } from "./extract";
+export { extractProblemWithGroqFallback, type HybridExtractionOptions, type HybridExtractionResult } from "./hybrid";
+export {
+  DEFAULT_GROQ_MODEL,
+  GROQ_ENDPOINT,
+  GROQ_SYSTEM_PROMPT,
+  mergeWithLocalExtraction,
+  sanitizeGroqPayload,
+  type GroqFallbackReason,
+  type GroqParsedPayload,
+} from "./groq";
