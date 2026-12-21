@@ -126,11 +126,19 @@ export function Calculator() {
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgba(200,121,69,0.18)] text-[var(--orange)]">
                     <IconChart size={17} />
                   </span>
-                  <h2 className="text-lg font-semibold text-[var(--cream)]">Comportamiento de la serie</h2>
+                  <h2 className="text-lg font-semibold text-[var(--cream)]">Diagrama de flujo de caja</h2>
                 </div>
                 <span className="pill" style={{ textTransform: "none" }}>n = {computed.input.n}</span>
               </div>
-              <CashFlowChart schedule={computed.cashFlowSchedule} discounted={computed.discounted} />
+              <CashFlowChart
+                schedule={computed.cashFlowSchedule}
+                discounted={computed.discounted}
+                input={computed.input}
+                P={computed.P}
+                F={computed.F}
+                mode={computed.mode}
+                targetType={form.targetType}
+              />
             </section>
 
             <section className="glass reveal p-5 sm:p-7">

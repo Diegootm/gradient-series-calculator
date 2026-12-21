@@ -41,10 +41,14 @@ const ITEMS: { q: string; a: React.ReactNode }[] = [
     q: "¿Cómo leer el gráfico y la tabla?",
     a: (
       <p>
-        El gráfico muestra, período a período, el <strong>flujo de caja</strong> de la serie y su{" "}
-        <strong>valor descontado</strong> (traído al presente). La tabla lista esos mismos valores
-        y acumula el flujo descontado: su total coincide con el valor presente <code className="font-mono-code">P</code>.
-        Puedes activar o desactivar cada serie del gráfico tocando su etiqueta.
+        El diagrama sigue la notación clásica de flujo de caja de <strong>0</strong> a{" "}
+        <strong>n</strong>: las flechas verticales muestran cada pago{" "}
+        <code className="font-mono-code">Xₖ = A·(1 ± g)ᵏ⁻¹</code> con su curva envolvente,
+        mientras <code className="font-mono-code">P</code> (en 0) o{" "}
+        <code className="font-mono-code">F</code> (en n) se ubican en el lado opuesto del eje.
+        También puedes cambiar a la vista <strong>Esquema (A + g)</strong> o activar el{" "}
+        <strong>valor descontado</strong>. La tabla lista cada pago y su acumulado descontado,
+        cuyo total coincide con <code className="font-mono-code">P</code>.
       </p>
     ),
   },
