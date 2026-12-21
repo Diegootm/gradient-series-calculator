@@ -2,10 +2,12 @@
 
 import { useRef, useState } from "react";
 import {
-  extractProblem,
+  extractProblemWithGroqFallback,
   MAX_IMAGE_BYTES,
   PastedTextEngine,
   TesseractEngine,
+  type GroqFallbackReason,
+  type HybridExtractionResult,
   type ProblemExtraction,
 } from "@/lib/problem-parser";
 import { IconImage, IconReplace, IconTrash, IconUpload, IconWarning } from "./Icons";
@@ -25,6 +27,8 @@ export function ImageUploader({ onExtract }: Props) {
   const [status, setStatus] = useState<"idle" | "working" | "done" | "error">("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [engineBadge, setEngineBadge] = useState<"groq" | "local" | null>(null);
+  const [fallbackReason, setFallbackReason] = useState<GroqFallbackReason | null>(null);
   const [dragging, setDragging] = useState(false);
   const [tab, setTab] = useState<"image" | "text">("image");
   const [pasted, setPasted] = useState("");
@@ -36,6 +40,8 @@ export function ImageUploader({ onExtract }: Props) {
     setStatus("idle");
     setMessage(null);
     setWarnings([]);
+    setEngineBadge(null);
+    setFallbackReason(null);
     if (inputRef.current) inputRef.current.value = "";
   }
 
@@ -54,11 +60,13 @@ export function ImageUploader({ onExtract }: Props) {
     setPreviewUrl(URL.createObjectURL(file));
     setFileName(file.name);
     setStatus("working");
-    setMessage("Leyendo la imagen con OCR en español…");
+    setMessage("Leyendo la imagen con OCR e interpretando datos…");
     setWarnings([]);
+    setEngineBadge(null);
+    setFallbackReason(null);
     try {
-      const extraction = await extractProblem({ kind: "image", data: file }, imageEngine);
-      finish(extraction);
+      const outcome = await extractProblemWithGroqFallback({ kind: "image", data: file }, imageEngine);
+      finish(outcome);
     } catch (error) {
       setStatus("error");
       setMessage(
@@ -75,22 +83,28 @@ export function ImageUploader({ onExtract }: Props) {
     setStatus("working");
     setMessage("Analizando el enunciado…");
     setWarnings([]);
+    setEngineBadge(null);
+    setFallbackReason(null);
     try {
-      const extraction = await extractProblem({ kind: "text", data: value }, textEngine);
-      finish(extraction);
+      const outcome = await extractProblemWithGroqFallback({ kind: "text", data: value }, textEngine);
+      finish(outcome);
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : "No se pudo analizar el texto.");
     }
   }
 
-  function finish(extraction: ProblemExtraction) {
+  function finish(outcome: HybridExtractionResult) {
+    const { extraction, usedGroq, fallbackReason: reason } = outcome;
     const found: string[] = [];
     if (extraction.A.value !== null) found.push("A");
     if (extraction.i.value !== null) found.push("i");
     if (extraction.g.value !== null) found.push("g");
     if (extraction.n.value !== null) found.push("n");
+    if (extraction.target.value !== null) found.push(extraction.target.type ?? "Meta");
     setStatus("done");
+    setEngineBadge(usedGroq ? "groq" : "local");
+    setFallbackReason(reason);
     setWarnings(extraction.warnings);
     setMessage(
       found.length > 0
@@ -212,6 +226,19 @@ export function ImageUploader({ onExtract }: Props) {
 
       {status === "error" ? (
         <p className="alert-error">{message}</p>
+      ) : null}
+
+      {status === "done" && engineBadge !== null ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="pill">
+            {engineBadge === "groq" ? "Interpretado con Groq IA + respaldo local" : "Analizado con parser local"}
+          </span>
+          {engineBadge === "local" && fallbackReason === "rate_limited" ? (
+            <span className="field-hint">
+              Límite gratuito de Groq alcanzado; se usó el analizador local automáticamente.
+            </span>
+          ) : null}
+        </div>
       ) : null}
 
       {warnings.length > 0 ? (
