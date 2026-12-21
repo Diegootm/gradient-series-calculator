@@ -1,7 +1,7 @@
 import type { ExtractedField, GradientKind, ProblemExtraction, TargetField, Unknown } from "./types";
 
 export const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
-export const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
+export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
 
 export type GroqFallbackReason =
   | "not_configured"
@@ -47,9 +47,10 @@ Reglas estrictas:
 4. "n" es un número entero positivo de períodos (ej.: 5, 12, 20). Si el enunciado pregunta cuántos períodos/pagos/años, pon "unknown": "n" y "n": null.
 5. "A" es el primer pago o flujo del período 1. Si el enunciado pregunta cuánto debe ser el primer depósito/pago/cuota para alcanzar una meta, pon "unknown": "A", "A": null, y coloca el monto meta en "targetValue" con "targetType": "F" (si es meta futura/acumular/jubilación) o "P" (si es valor presente/actual/bono/préstamo).
 6. Si "unknown" es "n", coloca el valor presente o futuro conocido en "targetValue" y su tipo ("P" o "F") en "targetType".
-7. Si no puedes determinar un dato con certeza, devuelve null en ese campo (no inventes valores).
-8. Si el texto claramente NO trata de una serie con gradiente geométrico, pon "isGeometricGradient": false.
-9. "notes" puede contener una breve observación en español o null.`;
+7. Si pregunta por el valor presente/actual equivalente, pon SIEMPRE "unknown": "P". Si pregunta por el valor futuro/acumulado/ahorrado al final, pon SIEMPRE "unknown": "F".
+8. Si no puedes determinar un dato con certeza, devuelve null en ese campo (no inventes valores).
+9. Si el texto claramente NO trata de una serie con gradiente geométrico, pon "isGeometricGradient": false.
+10. "notes" puede contener una breve observación en español o null.`;
 
 function parsePositiveNumber(value: unknown): number | null {
   if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return null;
